@@ -154,6 +154,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
     @Keep
     private int backgroundRow;
+    private int veragramHeaderRow;
     private int textSizeHeaderRow;
     @Keep
     private int textSizeRow;
@@ -691,6 +692,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
         textSizeRow = -1;
         backgroundRow = -1;
+        veragramHeaderRow = -1;
         changeUserColor = -1;
         settingsRow = -1;
         directShareRow = -1;
@@ -767,6 +769,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             textSizeHeaderRow = rowCount++;
             textSizeRow = rowCount++;
             backgroundRow = rowCount++;
+            veragramHeaderRow = rowCount++;
             changeUserColor = rowCount++;
             newThemeInfoRow = rowCount++;
             themeHeaderRow = rowCount++;
@@ -1051,6 +1054,57 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         return true;
     }
 
+    private void showVeragramHeaderOptions() {
+        if (getParentActivity() == null || ApplicationLoader.applicationContext == null) return;
+        final Context context = getParentActivity();
+        final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+        final String[] names = {"Багровая луна", "Сакура — монохром", "Фиолетовая ночь", "Северное сияние", "Волк и Луна"};
+        final AlertDialog[] dialogRef = new AlertDialog[1];
+        LinearLayout previews = new LinearLayout(context);
+        previews.setOrientation(LinearLayout.VERTICAL);
+        previews.setPadding(dp(16), dp(8), dp(16), dp(8));
+        int selected = Math.max(0, Math.min(4, preferences.getInt("veragram_header_style", 0)));
+        for (int i = 0; i < names.length; i++) {
+            final int style = i;
+            FrameLayout card = new FrameLayout(context);
+            card.setBackground(new VeragramHeaderDrawable(style));
+            card.setClickable(true);
+            card.setFocusable(true);
+            TextView title = new TextView(context);
+            title.setText(names[i]);
+            title.setTextColor(0xFFFFFFFF);
+            title.setTextSize(14);
+            title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+            title.setShadowLayer(dp(3), 0, dp(1), 0xDD000000);
+            title.setPadding(dp(12), 0, dp(12), 0);
+            card.addView(title, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40), Gravity.LEFT | Gravity.BOTTOM));
+            TextView check = new TextView(context);
+            check.setText(selected == i ? "✓" : "");
+            check.setTextColor(0xFFFFFFFF);
+            check.setTextSize(22);
+            check.setGravity(Gravity.CENTER);
+            check.setBackgroundColor(0x66000000);
+            FrameLayout.LayoutParams checkParams = new FrameLayout.LayoutParams(dp(40), dp(40), Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+            checkParams.rightMargin = dp(10);
+            card.addView(check, checkParams);
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(76));
+            cardParams.bottomMargin = dp(9);
+            previews.addView(card, cardParams);
+            card.setOnClickListener(v -> {
+                preferences.edit().putInt("veragram_header_style", style).putBoolean("veragram_header_animation", true).apply();
+                if (dialogRef[0] != null) dialogRef[0].dismiss();
+                if (listAdapter != null && veragramHeaderRow >= 0) listAdapter.notifyItemChanged(veragramHeaderRow);
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, 0);
+            });
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle("Шапки Veragram");
+        builder.setView(previews);
+        builder.setNegativeButton(getString(R.string.Cancel), null);
+        dialogRef[0] = builder.create();
+        showDialog(dialogRef[0]);
+    }
+
     private void showVeragramStoryRingOptions() {
         if (getParentActivity() == null || ApplicationLoader.applicationContext == null) {
             return;
@@ -1271,6 +1325,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 }
             } else if (position == backgroundRow) {
                 presentFragment(new WallpapersListActivity(WallpapersListActivity.TYPE_ALL));
+            } else if (position == veragramHeaderRow) {
+                showVeragramHeaderOptions();
             } else if (position == changeUserColor) {
                 presentFragment(new PeerColorActivity(0).setOnApplied(this));
             } else if (position == sendByEnterRow) {
@@ -2631,6 +2687,11 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         } else {
                             cell.setTextAndValue(getString(R.string.AutoNightTheme), Theme.getCurrentNightThemeName(), false);
                         }
+                    } else if (position == veragramHeaderRow) {
+                        SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+                        String[] names = {"Багровая луна", "Сакура — монохром", "Фиолетовая ночь", "Северное сияние", "Волк и Луна"};
+                        int selected = Math.max(0, Math.min(4, preferences.getInt("veragram_header_style", 0)));
+                        cell.setTextAndValue("Шапка Veragram", names[selected], false);
                     } else if (position == scheduleFromRow) {
                         int currentHour = Theme.autoNightDayStartTime / 60;
                         int currentMinute = (Theme.autoNightDayStartTime - currentHour * 60);
@@ -2890,7 +2951,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
         @Override
         public int getItemViewType(int position) {
-            if (position == scheduleFromRow || position == distanceRow ||
+            if (position == veragramHeaderRow || position == scheduleFromRow || position == distanceRow ||
                     position == scheduleToRow || position == scheduleUpdateLocationRow ||
                     position == contactsReimportRow || position == contactsSortRow ||
                     position == bluetoothScoRow || position == searchEngineRow) {

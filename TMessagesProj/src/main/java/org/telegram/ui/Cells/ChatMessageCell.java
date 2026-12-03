@@ -14347,7 +14347,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             if (botDraftTypingAnimator.isFadeBlock(block)) {
                                 final int lineIndex = botDraftTypingAnimator.getFadeLineIndex(block);
                                 final float xPos = botDraftTypingAnimator.getFadeXPosition(block);
-                                MultiLayoutTypingAnimator.drawLayoutWithLastLineFade(canvas, block.textLayout, lineIndex, xPos);
+                                if (botDraftTypingAnimator.isDiscreteTyping()) {
+                                    MultiLayoutTypingAnimator.drawLayoutWithTypingProgress(canvas, block.textLayout, lineIndex, xPos);
+                                } else {
+                                    MultiLayoutTypingAnimator.drawLayoutWithLastLineFade(canvas, block.textLayout, lineIndex, xPos);
+                                }
                             } else {
                                 needDrawTextDefault = true;
                             }

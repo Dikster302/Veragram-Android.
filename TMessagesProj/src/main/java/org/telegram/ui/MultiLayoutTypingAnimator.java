@@ -81,6 +81,7 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
     private float speedPxPerSec = dp(MIN_SPEED_DP_PER_SEC);
     private int typingDelayMs = 40;
     private boolean usePerCharacterTiming;
+    private float characterTimeAccumulatorMs;
 
     /** Sets the target delay per Unicode code point. */
     public void setTypingDelayMs(int delayMs) {
@@ -267,6 +268,7 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
         curBlockIdx = 0;
         curLineIdx  = 0;
         xPosition   = 0f;
+        characterTimeAccumulatorMs = 0f;
         finished    = blocks.isEmpty();
         speedPxPerSec = dp(MIN_SPEED_DP_PER_SEC);
         applyBlockAlphas(0f);
@@ -297,6 +299,7 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
 
     public boolean isRunning()  { return running; }
     public boolean isFinished() { return finished; }
+    public boolean isDiscreteTyping() { return usePerCharacterTiming; }
 
     private Runnable onFinishRunnable;
 
@@ -372,6 +375,15 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
             finished = blocks.isEmpty();
             return;
         }
+        if (usePerCharacterTiming) {
+            characterTimeAccumulatorMs += dtSec * 1000f;
+            while (characterTimeAccumulatorMs >= typingDelayMs && !isAtAbsoluteEnd()) {
+                advanceOneCharacter();
+                characterTimeAccumulatorMs -= typingDelayMs;
+            }
+            finished = isAtAbsoluteEnd();
+            return;
+        }
 
         float delta = speedPxPerSec * dtSec;
 
@@ -419,6 +431,48 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
         }
 
         finished = isAtAbsoluteEnd();
+    }
+
+    /** Move the caret by one Unicode code point; reveal only at its glyph edge. */
+    private void advanceOneCharacter() {
+        while (curBlockIdx < blocks.size()) {
+            Block block = blocks.get(curBlockIdx);
+            Layout layout = block.getLayout();
+            if (layout == null || layout.getLineCount() == 0 || block.isTypingDisabled()) {
+                curBlockIdx++;
+                curLineIdx = 0;
+                xPosition = 0f;
+                continue;
+            }
+            if (curLineIdx >= layout.getLineCount()) {
+                curLineIdx = layout.getLineCount() - 1;
+                xPosition = lineWidth(layout, curLineIdx);
+            }
+            int lineStart = layout.getLineStart(curLineIdx);
+            int lineEnd = layout.getLineEnd(curLineIdx);
+            if (lineEnd <= lineStart) {
+                if (nextLineOrBlock(layout)) { finished = true; return; }
+                continue;
+            }
+            float startX = layout.getPrimaryHorizontal(lineStart);
+            float visualX = startX + (layout.getParagraphDirection(curLineIdx) == 1 ? xPosition : -xPosition);
+            int currentOffset = xPosition <= EPS ? lineStart : layout.getOffsetForHorizontal(curLineIdx, visualX);
+            currentOffset = Math.max(lineStart, Math.min(lineEnd, currentOffset));
+            if (currentOffset >= lineEnd) {
+                if (nextLineOrBlock(layout)) { finished = true; return; }
+                continue;
+            }
+            CharSequence text = layout.getText();
+            int nextOffset = currentOffset + 1;
+            if (text != null && currentOffset < text.length()) {
+                nextOffset = currentOffset + Character.charCount(Character.codePointAt(text, currentOffset));
+            }
+            nextOffset = Math.min(lineEnd, nextOffset);
+            xPosition = Math.abs(layout.getPrimaryHorizontal(nextOffset) - startX);
+            if (nextOffset >= lineEnd && nextLineOrBlock(layout)) finished = true;
+            return;
+        }
+        finished = true;
     }
 
     /** Advance to next line or next block. Returns true if there are no more blocks. */
@@ -593,6 +647,32 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
      *                   0          → the line is fully hidden;
      *                   lineWidth  → the line is fully visible.
      */
+    /** Hard-clips the active line at the last fully typed character; no fade or gradient. */
+    public static void drawLayoutWithTypingProgress(Canvas canvas, Layout layout, int lineIndex, float xPosition) {
+        if (layout == null || lineIndex < 0 || lineIndex >= layout.getLineCount()) return;
+        int width = layout.getWidth();
+        int top = layout.getLineTop(lineIndex);
+        int bottom = layout.getLineBottom(lineIndex);
+        if (top > 0) {
+            canvas.save();
+            canvas.clipRect(0, 0, width, top);
+            layout.draw(canvas);
+            canvas.restore();
+        }
+        float left = Math.min(layout.getLineLeft(lineIndex), layout.getLineRight(lineIndex));
+        float right = Math.max(layout.getLineLeft(lineIndex), layout.getLineRight(lineIndex));
+        float visible = MathUtils.clamp(xPosition, 0f, right - left);
+        if (visible <= 0f) return;
+        canvas.save();
+        if (layout.getParagraphDirection(lineIndex) == 1) {
+            canvas.clipRect(left, top, left + visible, bottom);
+        } else {
+            canvas.clipRect(right - visible, top, right, bottom);
+        }
+        layout.draw(canvas);
+        canvas.restore();
+    }
+
     public static void drawLayoutWithLastLineFade(
             Canvas canvas,
             Layout layout,
