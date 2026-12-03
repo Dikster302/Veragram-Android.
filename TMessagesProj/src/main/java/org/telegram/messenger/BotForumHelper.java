@@ -694,6 +694,20 @@ public class BotForumHelper extends BaseController {
             ids.put(messageId, pendingMessageId);
         }
 
+        /** Returns a stable animator for a newly-created outgoing Veragram text message. */
+        @Nullable
+        public MultiLayoutTypingAnimator getOutgoingAnimator(long dialogId, int messageId) {
+            if (messageId <= 0) {
+                return null;
+            }
+            MultiLayoutTypingAnimator animator = animators.get(dialogId, 0, messageId);
+            if (animator == null) {
+                animator = new MultiLayoutTypingAnimator();
+                animators.put(dialogId, 0, messageId, animator);
+            }
+            return animator;
+        }
+
         public void removeAnimator(long dialogId, int messageId) {
             final int animatorId = messageId > 0 ? ids.get(messageId, 0) : messageId;
             if (animatorId == 0) {
