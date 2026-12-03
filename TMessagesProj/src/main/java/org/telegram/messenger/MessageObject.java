@@ -362,6 +362,8 @@ public class MessageObject {
     private float generatedWithFontSize;
     public boolean wasJustSent;
     public boolean isBotPendingDraft;
+    /** Non-zero only while a newly sent Veragram text message is being revealed in its bubble. */
+    public int veragramTypingDelayMs;
 
     public static Pattern urlPattern;
     public static Pattern instagramUrlPattern;
