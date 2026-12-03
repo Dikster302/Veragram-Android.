@@ -3148,6 +3148,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             veragramHeaderBackground.setStyle(headerPreferences.getInt(
                     VeragramHeaderSettingsActivity.KEY_HEADER_STYLE, 0));
             veragramHeaderBackground.setShowBranding(false);
+            veragramHeaderBackground.setDrawInView(false);
             veragramHeaderBackground.setClickable(false);
             veragramHeaderBackground.setFocusable(false);
             veragramHeaderBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
