@@ -12,6 +12,7 @@ import android.graphics.Shader;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -123,9 +124,10 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
 
         public HeaderPreview(Context context) {
             super(context);
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            // Keep the preview hardware accelerated; all primitives used below are GPU-supported.
             animator = ValueAnimator.ofFloat(0f, 1f);
-            animator.setDuration(9000);
+            animator.setDuration(12000);
+            animator.setInterpolator(new LinearInterpolator());
             animator.setRepeatCount(ValueAnimator.INFINITE);
             animator.addUpdateListener(a -> {
                 phase = (float) a.getAnimatedValue();
@@ -244,7 +246,7 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
                 canvas.drawPath(branch, paint);
                 paint.setStyle(Paint.Style.FILL);
                 for (int i = 0; i < 13; i++) {
-                    float x = (i * 61f + phase * 42f) % (w + 24f) - 12f;
+                    float x = (i * 61f + drift * 10f) % (w + 24f) - 12f;
                     float y = (i * 29f + (float) Math.sin(phase * 6.28f + i) * 9f) % h;
                     drawBlossom(canvas, x, y, (2.2f + i % 3) * density, 0xfff0dce3);
                 }
@@ -271,7 +273,7 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
                 }
                 paint.setStyle(Paint.Style.FILL);
                 for (int i = 0; i < 18; i++) {
-                    float x = (i * 53f + phase * 65f) % w;
+                    float x = (i * 53f + drift * 14f + w) % w;
                     float y = (i * 31f) % h;
                     paint.setColor(i % 2 == 0 ? 0xffc7a5ff : 0xff8fb8ff);
                     paint.setAlpha(90 + (i % 4) * 35);
