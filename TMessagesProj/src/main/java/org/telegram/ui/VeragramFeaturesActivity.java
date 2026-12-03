@@ -81,10 +81,20 @@ public class VeragramFeaturesActivity extends BaseFragment {
     }
 
     private void onRowClick(int position) {
-        if (position >= 1 && position <= 7) {
+        if (position == 2) {
+            showOption("Premium emoji icon", new String[]{"Star", "Diamond", "Crown", "Sparkle"}, "premium_emoji_icon_style");
+        } else if (position == 5) {
+            showOption("Top background", new String[]{"Cosmic", "Aurora", "Deep space", "Solid dark"}, "top_background_style");
+            preferences.edit().putBoolean("custom_background", true).apply();
+            listView.getAdapter().notifyItemChanged(position);
+        } else if (position == 6) {
+            showOption("Veragram theme template", new String[]{"Midnight", "Cosmic blue", "Aurora", "Minimal"}, "theme_template");
+            preferences.edit().putBoolean("custom_themes", true).apply();
+            listView.getAdapter().notifyItemChanged(position);
+        } else if (position >= 1 && position <= 7) {
             int index = position - 1;
             String key = KEYS[index];
-            boolean enabled = !preferences.getBoolean(key, index == PROGRESSIVE_SEND ? false : false);
+            boolean enabled = !preferences.getBoolean(key, false);
             preferences.edit().putBoolean(key, enabled).apply();
             listView.getAdapter().notifyItemChanged(position);
         } else if (position == 8) {
@@ -94,6 +104,15 @@ public class VeragramFeaturesActivity extends BaseFragment {
                     preferences.edit().putInt("progressive_send_delay_ms", 40).apply();
                 }).show();
         }
+    }
+
+    private void showOption(String title, String[] options, String preferenceKey) {
+        new AlertDialog.Builder(getParentActivity())
+            .setTitle(title)
+            .setItems(options, (dialog, which) -> {
+                preferences.edit().putInt(preferenceKey, which).apply();
+                listView.getAdapter().notifyDataSetChanged();
+            }).show();
     }
 
     private class Adapter extends RecyclerListView.SelectionAdapter {
