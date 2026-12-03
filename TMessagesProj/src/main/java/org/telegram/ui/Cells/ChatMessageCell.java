@@ -6708,9 +6708,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
 
             botDraftTypingAnimator = draftAnimationsPool != null ?
-                draftAnimationsPool.getAnimator(messageObject.getFromChatId(), messageObject.getId(), messageObject.isBotPendingDraft) : null;
+                draftAnimationsPool.getAnimator(messageObject.getFromChatId(), messageObject.getId(), messageObject.isBotPendingDraft || messageObject.veragramTypingDelayMs > 0) : null;
 
             if (botDraftTypingAnimator != null) {
+                if (messageObject.veragramTypingDelayMs > 0) {
+                    botDraftTypingAnimator.setCharacterDelayMs(messageObject.veragramTypingDelayMs);
+                }
                 // For TYPE_ARTICLE the rich layout is built further down and feeds its own
                 // RichBlock list to the animator — skip the text-block setBlocks here.
                 if (messageObject.type != MessageObject.TYPE_ARTICLE) {
@@ -6721,6 +6724,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     final int mid = messageObject.getId();
 
                     botDraftTypingAnimator.setOnFinishListener(() -> {
+                        messageObject.veragramTypingDelayMs = 0;
                         if (draftAnimationsPool != null) {
                             draftAnimationsPool.removeAnimator(did, mid);
                         }
