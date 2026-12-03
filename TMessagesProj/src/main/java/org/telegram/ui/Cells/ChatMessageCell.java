@@ -6707,16 +6707,33 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
 
 
+            boolean veragramOutgoingTyping = false;
             botDraftTypingAnimator = draftAnimationsPool != null ?
                 draftAnimationsPool.getAnimator(messageObject.getFromChatId(), messageObject.getId(), messageObject.isBotPendingDraft) : null;
 
+            if (botDraftTypingAnimator == null && draftAnimationsPool != null
+                    && messageObject.isOutOwner() && messageObject.wasJustSent
+                    && messageObject.type == MessageObject.TYPE_TEXT) {
+                android.content.SharedPreferences veragramPrefs = ApplicationLoader.applicationContext
+                    .getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+                if (veragramPrefs.getBoolean("progressive_send", false)) {
+                    botDraftTypingAnimator = draftAnimationsPool.getOutgoingAnimator(
+                        messageObject.getDialogId(), messageObject.getId()
+                    );
+                    veragramOutgoingTyping = botDraftTypingAnimator != null;
+                }
+            }
+
             if (botDraftTypingAnimator != null) {
+                if (veragramOutgoingTyping) {
+                    botDraftTypingAnimator.setTypingDelayMs(40);
+                }
                 // For TYPE_ARTICLE the rich layout is built further down and feeds its own
                 // RichBlock list to the animator — skip the text-block setBlocks here.
                 if (messageObject.type != MessageObject.TYPE_ARTICLE) {
                     botDraftTypingAnimator.setBlocks(messageObject.textLayoutBlocks);
                 }
-                if (!messageObject.isBotPendingDraft) {
+                if (!messageObject.isBotPendingDraft && !veragramOutgoingTyping) {
                     final long did = messageObject.getDialogId();
                     final int mid = messageObject.getId();
 
