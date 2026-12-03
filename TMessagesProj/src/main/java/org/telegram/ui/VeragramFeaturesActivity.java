@@ -44,7 +44,7 @@ public class VeragramFeaturesActivity extends BaseFragment {
         "Stories for non-Premium users",
         "Custom top background",
         "Veragram theme templates",
-        "The ./mute command"
+        "Auto-delete incoming messages (./mute)"
     };
 
     private static final String[] KEYS = {
