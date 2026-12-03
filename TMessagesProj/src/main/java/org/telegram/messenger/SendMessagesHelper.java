@@ -11,6 +11,7 @@ package org.telegram.messenger;
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
@@ -5323,6 +5324,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 reply = null;
             }
             newMsgObj = new MessageObject(currentAccount, newMsg, reply, true, true);
+            if (retryMessageObject == null && scheduleDate == 0 && newMsgObj.type == MessageObject.TYPE_TEXT && !TextUtils.isEmpty(message)) {
+                SharedPreferences veragramPrefs = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", 0);
+                if (veragramPrefs.getBoolean("progressive_send", false)) {
+                    newMsgObj.veragramTypingDelayMs = Math.max(40, Math.min(500, veragramPrefs.getInt("progressive_send_delay_ms", 40)));
+                    newMsgObj.veragramTypingAnimatorId = newMsgObj.getId();
+                }
+            }
             newMsgObj.sendAnimationData = sendAnimationData;
             newMsgObj.wasJustSent = true;
             newMsgObj.sentHighQuality = sendMessageParams.sendingHighQuality;

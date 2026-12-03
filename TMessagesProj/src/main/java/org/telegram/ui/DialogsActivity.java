@@ -569,6 +569,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private BackDrawable backDrawable;
 
     private final Paint actionBarDefaultPaint = new Paint();
+    private VeragramHeaderSettingsActivity.HeaderPreview veragramHeaderBackground;
 
     private @Nullable ImageView actionModeCloseView;
     private NumberTextView selectedDialogsCountTextView;
@@ -1092,6 +1093,34 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             updateContextViewPosition();
             updateStoriesViewAlpha(storiesAlpha);
+
+            // Paint the selected Veragram scene behind the existing top chrome.
+            // This is draw-only: it does not add a child or change any measured/layout bounds.
+            if (veragramHeaderBackground != null
+                    && !onlySelect
+                    && folderId == 0
+                    && communityId == 0
+                    && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+                int headerHeight = actionBarHeight;
+                if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
+                    headerHeight += filterTabsView.getMeasuredHeight();
+                }
+                int headerAlpha = (int) (255f
+                        * (1f - searchAnimationProgress)
+                        * (1f - progressToActionMode));
+                if (headerHeight > 0 && headerAlpha > 0) {
+                    canvas.save();
+                    canvas.clipRect(0, Math.max(0, top), getMeasuredWidth(),
+                            Math.min(getMeasuredHeight(), top + headerHeight));
+                    canvas.translate(0, top);
+                    int layer = canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), headerHeight,
+                            headerAlpha, Canvas.ALL_SAVE_FLAG);
+                    veragramHeaderBackground.drawBackground(canvas, getMeasuredWidth(), headerHeight);
+                    canvas.restoreToCount(layer);
+                    canvas.restore();
+                }
+            }
+
             super.dispatchDraw(canvas);
             drawHeaderShadow(canvas, top + actionBarHeight);
 
@@ -3108,6 +3137,24 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         actionBar.createAdditionalSubTitleOverlayContainer();
         actionBar.getAdditionalSubTitleOverlayContainer().setTranslationX(dp(4));
         actionBar.getAdditionalSubTitleOverlayContainer().setTranslationY(-dp(3));
+
+        // Veragram animated artwork is drawn as the first ActionBar child, behind
+        // Telegram's existing title and controls. It does not participate in list
+        // measurement, stories layout, folder paging, or dialog-row sizing.
+        if (!onlySelect && folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            SharedPreferences headerPreferences = ApplicationLoader.applicationContext.getSharedPreferences(
+                    VeragramHeaderSettingsActivity.PREFS, Context.MODE_PRIVATE);
+            veragramHeaderBackground = new VeragramHeaderSettingsActivity.HeaderPreview(context);
+            veragramHeaderBackground.setStyle(headerPreferences.getInt(
+                    VeragramHeaderSettingsActivity.KEY_HEADER_STYLE, 0));
+            veragramHeaderBackground.setShowBranding(false);
+            veragramHeaderBackground.setDrawInView(false);
+            veragramHeaderBackground.setClickable(false);
+            veragramHeaderBackground.setFocusable(false);
+            veragramHeaderBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            actionBar.addView(veragramHeaderBackground, 0,
+                    LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        }
 
         if (inPreviewMode || AndroidUtilities.isTablet() && folderId != 0 && !isArchive()) {
             actionBar.setOccupyStatusBar(false);
@@ -7022,6 +7069,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        if (veragramHeaderBackground != null && ApplicationLoader.applicationContext != null) {
+            SharedPreferences headerPreferences = ApplicationLoader.applicationContext.getSharedPreferences(
+                    VeragramHeaderSettingsActivity.PREFS, Context.MODE_PRIVATE);
+            veragramHeaderBackground.setStyle(headerPreferences.getInt(
+                    VeragramHeaderSettingsActivity.KEY_HEADER_STYLE, 0));
+        }
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();

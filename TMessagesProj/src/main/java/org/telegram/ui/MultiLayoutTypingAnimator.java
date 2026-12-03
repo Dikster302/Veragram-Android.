@@ -79,9 +79,16 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
 
     // Current chosen speed (px/s); recalculated in setBlocks()
     private float speedPxPerSec = dp(MIN_SPEED_DP_PER_SEC);
+    private int characterDelayMs;
 
     public void setInvalidateTarget(View invalidateTarget) {
         this.invalidateTarget = invalidateTarget;
+    }
+
+    /** Set a per-character reveal interval; zero keeps the default streaming speed. */
+    public void setCharacterDelayMs(int delayMs) {
+        characterDelayMs = Math.max(0, Math.min(500, delayMs));
+        recalcSpeed();
     }
 
     /**
@@ -437,8 +444,36 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
             return;
         }
 
-        float desired = remainingPx / TARGET_DURATION_SEC;
-        speedPxPerSec = Math.max(minPxPerSec, desired);
+        if (characterDelayMs > 0) {
+            int remainingCharacters = computeRemainingCharacters();
+            float duration = Math.max(0.04f, remainingCharacters * characterDelayMs / 1000f);
+            speedPxPerSec = Math.max(1f, remainingPx / duration);
+        } else {
+            float desired = remainingPx / TARGET_DURATION_SEC;
+            speedPxPerSec = Math.max(minPxPerSec, desired);
+        }
+    }
+
+    /** Count remaining text units; this converts the requested interval into a reveal speed. */
+    private int computeRemainingCharacters() {
+        if (blocks.isEmpty()) return 0;
+        int total = 0;
+        for (int bi = curBlockIdx; bi < blocks.size(); bi++) {
+            if (blocks.get(bi).isTypingDisabled()) continue;
+            Layout layout = blocks.get(bi).getLayout();
+            if (layout == null) continue;
+            int firstLine = bi == curBlockIdx ? Math.min(Math.max(curLineIdx, 0), Math.max(0, layout.getLineCount() - 1)) : 0;
+            for (int li = firstLine; li < layout.getLineCount(); li++) {
+                int lineStart = layout.getLineStart(li);
+                if (bi == curBlockIdx && li == curLineIdx && xPosition > 0) {
+                    float lineWidth = Math.max(1f, layout.getLineWidth(li));
+                    int lineChars = Math.max(0, layout.getLineEnd(li) - lineStart);
+                    lineStart += Math.min(lineChars, Math.round(lineChars * xPosition / lineWidth));
+                }
+                total += Character.codePointCount(layout.getText(), lineStart, layout.getLineEnd(li));
+            }
+        }
+        return total;
     }
 
     /** Sum of remaining pixel widths from the current caret to the end across all blocks. */

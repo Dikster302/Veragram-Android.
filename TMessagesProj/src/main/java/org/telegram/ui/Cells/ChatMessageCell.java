@@ -6707,20 +6707,26 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
 
 
+            final long animatorDialogId = messageObject.veragramTypingDelayMs > 0 ? messageObject.getDialogId() : messageObject.getFromChatId();
+            final int animatorMessageId = messageObject.veragramTypingAnimatorId != 0 ? messageObject.veragramTypingAnimatorId : messageObject.getId();
             botDraftTypingAnimator = draftAnimationsPool != null ?
-                draftAnimationsPool.getAnimator(messageObject.getFromChatId(), messageObject.getId(), messageObject.isBotPendingDraft) : null;
+                draftAnimationsPool.getAnimator(animatorDialogId, animatorMessageId, messageObject.isBotPendingDraft || messageObject.veragramTypingDelayMs > 0) : null;
 
             if (botDraftTypingAnimator != null) {
+                if (messageObject.veragramTypingDelayMs > 0) {
+                    botDraftTypingAnimator.setCharacterDelayMs(messageObject.veragramTypingDelayMs);
+                }
                 // For TYPE_ARTICLE the rich layout is built further down and feeds its own
                 // RichBlock list to the animator — skip the text-block setBlocks here.
                 if (messageObject.type != MessageObject.TYPE_ARTICLE) {
                     botDraftTypingAnimator.setBlocks(messageObject.textLayoutBlocks);
                 }
                 if (!messageObject.isBotPendingDraft) {
-                    final long did = messageObject.getDialogId();
-                    final int mid = messageObject.getId();
+                    final long did = animatorDialogId;
+                    final int mid = animatorMessageId;
 
                     botDraftTypingAnimator.setOnFinishListener(() -> {
+                        messageObject.veragramTypingDelayMs = 0;
                         if (draftAnimationsPool != null) {
                             draftAnimationsPool.removeAnimator(did, mid);
                         }
