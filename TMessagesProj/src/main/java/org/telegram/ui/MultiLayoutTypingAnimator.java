@@ -470,7 +470,7 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
                     int lineChars = Math.max(0, layout.getLineEnd(li) - lineStart);
                     lineStart += Math.min(lineChars, Math.round(lineChars * xPosition / lineWidth));
                 }
-                total += Math.max(0, layout.getLineEnd(li) - lineStart);
+                total += Character.codePointCount(layout.getText(), lineStart, layout.getLineEnd(li));
             }
         }
         return total;
