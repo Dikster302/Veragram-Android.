@@ -16,8 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Check out source
+      - name: Check out source and all native/media submodules
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
         with:
           submodules: recursive
           fetch-depth: 0
