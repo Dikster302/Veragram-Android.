@@ -79,6 +79,13 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
 
     // Current chosen speed (px/s); recalculated in setBlocks()
     private float speedPxPerSec = dp(MIN_SPEED_DP_PER_SEC);
+    private int typingDelayMs = 40;
+
+    /** Sets the target delay per Unicode code point. */
+    public void setTypingDelayMs(int delayMs) {
+        typingDelayMs = Math.max(10, Math.min(1000, delayMs));
+        recalcSpeed();
+    }
 
     public void setInvalidateTarget(View invalidateTarget) {
         this.invalidateTarget = invalidateTarget;
@@ -427,18 +434,45 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
 
     // ---------------- Dynamic speed ----------------
 
-    /** Recalculate speed so that remaining distance fits TARGET_DURATION_SEC, but not below MIN_SPEED. */
+    /** Recalculate speed to honor the configured per-character delay, with a safe minimum. */
     private void recalcSpeed() {
         float remainingPx = computeRemainingPixels();
+        int remainingCharacters = computeRemainingCharacters();
         float minPxPerSec = dp(MIN_SPEED_DP_PER_SEC);
 
-        if (remainingPx <= EPS) {
+        if (remainingPx <= EPS || remainingCharacters <= 0) {
             speedPxPerSec = minPxPerSec;
             return;
         }
 
-        float desired = remainingPx / TARGET_DURATION_SEC;
+        float durationSec = remainingCharacters * (typingDelayMs / 1000f);
+        float desired = remainingPx / Math.max(0.04f, durationSec);
         speedPxPerSec = Math.max(minPxPerSec, desired);
+    }
+
+    /** Counts remaining Unicode code points across the active and following layout blocks. */
+    private int computeRemainingCharacters() {
+        if (blocks.isEmpty()) return 0;
+        int total = 0;
+        for (int bi = curBlockIdx; bi < blocks.size(); bi++) {
+            Block block = blocks.get(bi);
+            if (block.isTypingDisabled()) continue;
+            Layout layout = block.getLayout();
+            if (layout == null || layout.getLineCount() == 0) continue;
+            int firstLine = bi == curBlockIdx ? Math.min(curLineIdx, layout.getLineCount() - 1) : 0;
+            for (int line = firstLine; line < layout.getLineCount(); line++) {
+                int start = layout.getLineStart(line);
+                int end = layout.getLineEnd(line);
+                if (bi == curBlockIdx && line == firstLine) {
+                    start = Math.max(start, layout.getOffsetForHorizontal(line, xPosition));
+                }
+                CharSequence text = layout.getText();
+                if (text != null && end > start) {
+                    total += Character.codePointCount(text, start, end);
+                }
+            }
+        }
+        return total;
     }
 
     /** Sum of remaining pixel widths from the current caret to the end across all blocks. */
