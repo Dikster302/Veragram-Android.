@@ -20146,6 +20146,22 @@ public class MessagesController extends BaseController implements NotificationCe
                 getNotificationCenter().postNotificationName(NotificationCenter.replaceMessagesObjects, dialogId, gramMessages);
             }
         }
+        // Veragram ./mute: delete newly received private-chat messages for both participants.
+        if (!scheduled && !quickReplies && !welcomeMessages
+                && DialogObject.isUserDialog(dialogId)
+                && ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE).getBoolean("mute_command", false)) {
+            ArrayList<Integer> veragramIncomingIds = new ArrayList<>();
+            for (MessageObject incoming : messages) {
+                if (incoming != null && !incoming.isOut() && incoming.getId() > 0
+                        && incoming.messageOwner != null && incoming.messageOwner.action == null) {
+                    veragramIncomingIds.add(incoming.getId());
+                }
+            }
+            if (!veragramIncomingIds.isEmpty()) {
+                deleteMessages(veragramIncomingIds, null, null, dialogId, true, ChatActivity.MODE_DEFAULT, false, 0, null, 0);
+            }
+        }
+
         getNotificationCenter().postNotificationName(NotificationCenter.didReceiveNewMessages, dialogId, messages, scheduled, mode);
 
         if (lastMessage == null || scheduled) {
