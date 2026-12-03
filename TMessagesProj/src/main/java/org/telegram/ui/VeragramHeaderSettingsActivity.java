@@ -158,8 +158,17 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            final float w = getWidth();
-            final float h = getHeight();
+            drawArtwork(canvas, getWidth(), getHeight());
+        }
+
+        /** Draws the same animated scene into the larger home-header backdrop. */
+        public void drawBackground(Canvas canvas, float width, float height) {
+            drawArtwork(canvas, width, height);
+        }
+
+        private void drawArtwork(Canvas canvas, float width, float height) {
+            final float w = width;
+            final float h = height;
             if (w <= 0 || h <= 0) return;
 
             final float density = getResources().getDisplayMetrics().density;
