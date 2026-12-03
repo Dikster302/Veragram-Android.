@@ -45,6 +45,12 @@ android {
     }
 
     signingConfigs {
+        veragramStable {
+            storeFile rootProject.file("veragram-stable.jks")
+            storePassword System.getenv("VERAGRAM_STORE_PASSWORD") ?: ""
+            keyAlias System.getenv("VERAGRAM_KEY_ALIAS") ?: "veragram"
+            keyPassword System.getenv("VERAGRAM_KEY_PASSWORD") ?: ""
+        }
         release {
             def props = new Properties()
             def propsFile = rootProject.file('local.properties')
@@ -71,7 +77,9 @@ android {
         debug {
             debuggable true
             jniDebuggable true
-            applicationIdSuffix ".beta"
+            // New stable-signed package is installed alongside the legacy beta app.
+            applicationIdSuffix ".stable"
+            signingConfig signingConfigs.veragramStable
             minifyEnabled false
             shrinkResources false
             multiDexEnabled true
