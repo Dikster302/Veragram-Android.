@@ -4374,6 +4374,21 @@ public class ChatActivity extends BaseFragment implements
             otherIcon.addView(headerItem.getIconView());
             headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
 
+            // Veragram progressive typing is controlled from the current chat menu, not Settings.
+            SharedPreferences veragramPreferences = ApplicationLoader.applicationContext
+                .getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+            ActionBarMenuItem.Item progressiveSendItem = headerItem.lazilyAddSubItem(
+                0x7f0f0f01, R.drawable.send_plane_24,
+                veragramPreferences.getBoolean("progressive_send", false)
+                    ? "Progressive sending: On" : "Progressive sending: Off"
+            );
+            progressiveSendItem.setOnClickListener(view -> {
+                boolean enabled = !veragramPreferences.getBoolean("progressive_send", false);
+                veragramPreferences.edit().putBoolean("progressive_send", enabled).apply();
+                progressiveSendItem.setText(enabled ? "Progressive sending: On" : "Progressive sending: Off");
+                headerItem.toggleSubMenu();
+            });
+
             if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
                 savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
                 savedChatsGap = headerItem.lazilyAddColoredGap();

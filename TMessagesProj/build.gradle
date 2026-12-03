@@ -156,8 +156,10 @@ android {
         minSdk 23
 
         // Veragram API credentials are supplied only through the developer's untracked local.properties.
-        def veragramApiId = getProps("VERAGRAM_API_ID") ?: "0"
-        def veragramApiHash = getProps("VERAGRAM_API_HASH") ?: ""
+        // Prefer developer-local values; allow a manually invoked CI job to inject
+        // repository Actions secrets as environment variables without writing them to disk.
+        def veragramApiId = getProps("VERAGRAM_API_ID") ?: System.getenv("VERAGRAM_API_ID") ?: "0"
+        def veragramApiHash = getProps("VERAGRAM_API_HASH") ?: System.getenv("VERAGRAM_API_HASH") ?: ""
         if (!(veragramApiId ==~ /[0-9]+/)) {
             throw new GradleException("VERAGRAM_API_ID in local.properties must be numeric")
         }

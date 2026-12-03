@@ -31,6 +31,7 @@ public class GradientTools {
     Matrix matrix = new Matrix();
 
     Bitmap gradientBitmap = null;
+    private float rotation;
 
     int[] colors = new int[4];
     public boolean isLinear;
@@ -78,6 +79,13 @@ public class GradientTools {
         updateBounds();
     }
 
+    public void setRotation(float degrees) {
+        if (rotation != degrees) {
+            rotation = degrees;
+            updateBounds();
+        }
+    }
+
     public void setBounds(RectF bounds) {
         if (this.bounds.top == bounds.top && this.bounds.bottom == bounds.bottom && this.bounds.left == bounds.left && this.bounds.right == bounds.right) {
             return;
@@ -96,6 +104,9 @@ public class GradientTools {
         matrix.reset();
         matrix.postTranslate(bounds.left, bounds.top);
         matrix.preScale(sx, sy);
+        if (rotation != 0f) {
+            matrix.postRotate(rotation, bounds.centerX(), bounds.centerY());
+        }
 
         shader.setLocalMatrix(matrix);
     }
