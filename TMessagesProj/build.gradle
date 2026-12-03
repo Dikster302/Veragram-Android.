@@ -162,7 +162,7 @@ android {
             throw new GradleException("VERAGRAM_API_ID in local.properties must be numeric")
         }
         buildConfigField "int", "VERAGRAM_API_ID", veragramApiId
-        buildConfigField "String", "VERAGRAM_API_HASH", "\\"\\" + veragramApiHash + "\\"\\""
+        buildConfigField "String", "VERAGRAM_API_HASH", "\"${veragramApiHash}\""
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
