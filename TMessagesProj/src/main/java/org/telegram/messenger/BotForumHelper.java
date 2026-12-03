@@ -672,7 +672,7 @@ public class BotForumHelper extends BaseController {
 
     public static class BotDraftAnimationsPool {
         private final DialogTopicIdKeyMap<MultiLayoutTypingAnimator> animators = new DialogTopicIdKeyMap<>();
-        private final DialogTopicIdKeyMap<Boolean> completedOutgoing = new DialogTopicIdKeyMap<>();
+        private final java.util.LinkedHashMap<String, Boolean> completedOutgoing = new java.util.LinkedHashMap<>();
         private final SparseIntArray ids = new SparseIntArray();   // messageId -> pendingId;
 
         @Nullable
@@ -698,7 +698,8 @@ public class BotForumHelper extends BaseController {
         /** Returns a stable animator for a newly-created outgoing Veragram text message. */
         @Nullable
         public MultiLayoutTypingAnimator getOutgoingAnimator(long dialogId, int messageId) {
-            if (messageId <= 0 || Boolean.TRUE.equals(completedOutgoing.get(dialogId, 0, messageId))) {
+            String key = dialogId + ":" + messageId;
+            if (messageId <= 0 || completedOutgoing.containsKey(key)) {
                 return null;
             }
             MultiLayoutTypingAnimator animator = animators.get(dialogId, 0, messageId);
@@ -711,7 +712,10 @@ public class BotForumHelper extends BaseController {
 
         public void finishOutgoingAnimator(long dialogId, int messageId) {
             animators.remove(dialogId, 0, messageId);
-            completedOutgoing.put(dialogId, 0, messageId, Boolean.TRUE);
+            completedOutgoing.put(dialogId + ":" + messageId, Boolean.TRUE);
+            while (completedOutgoing.size() > 256) {
+                completedOutgoing.remove(completedOutgoing.keySet().iterator().next());
+            }
         }
 
         public void removeAnimator(long dialogId, int messageId) {
