@@ -15114,23 +15114,6 @@ public class MessagesController extends BaseController implements NotificationCe
                                     }
                                     MessageObject.getDialogId(message);
 
-                // Veragram: auto-delete newly received private-chat messages for both sides.
-                // Only live incoming user messages are eligible; history/difference loads are untouched.
-                if (!fromGetDifference
-                        && baseUpdate instanceof TL_update.TL_updateNewMessage
-                        && !message.out
-                        && message.id > 0
-                        && message.action == null
-                        && message.from_id instanceof TLRPC.TL_peerUser
-                        && message.from_id.user_id != clientUserId
-                        && DialogObject.isUserDialog(message.dialog_id)
-                        && ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE)
-                                .getBoolean("mute_command", false)) {
-                    ArrayList<Integer> veragramDeleteIds = new ArrayList<>(1);
-                    veragramDeleteIds.add(message.id);
-                    deleteMessages(veragramDeleteIds, null, null, message.dialog_id, true, ChatActivity.MODE_DEFAULT, false, 0, null, 0);
-                }
-
                                     if (!DialogObject.isEncryptedDialog(message.dialog_id)) {
                                         if (message.action instanceof TLRPC.TL_messageActionChatDeleteUser) {
                                             TLRPC.User user = usersDict.get(message.action.user_id);
@@ -16750,6 +16733,22 @@ public class MessagesController extends BaseController implements NotificationCe
                 ImageLoader.saveMessageThumbs(message);
 
                 MessageObject.getDialogId(message);
+
+                // Veragram: only process live incoming private user messages, never history/difference loads.
+                if (!fromGetDifference
+                        && baseUpdate instanceof TL_update.TL_updateNewMessage
+                        && !message.out
+                        && message.id > 0
+                        && message.action == null
+                        && message.from_id instanceof TLRPC.TL_peerUser
+                        && message.from_id.user_id != clientUserId
+                        && DialogObject.isUserDialog(message.dialog_id)
+                        && ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE)
+                                .getBoolean("mute_command", false)) {
+                    ArrayList<Integer> veragramDeleteIds = new ArrayList<>(1);
+                    veragramDeleteIds.add(message.id);
+                    deleteMessages(veragramDeleteIds, null, null, message.dialog_id, true, ChatActivity.MODE_DEFAULT, false, 0, null, 0);
+                }
                 if (baseUpdate instanceof TL_update.TL_updateNewChannelMessage && message.reply_to != null && !(message.action instanceof TLRPC.TL_messageActionPinMessage)) {
                     if (channelReplies == null) {
                         channelReplies = new LongSparseArray<>();
