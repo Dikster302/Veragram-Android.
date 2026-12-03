@@ -53,18 +53,21 @@ android {
     }
 
     signingConfigs {
-        debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
-        }
-
+        // Keep release signing optional during configuration so debug builds do not
+        // require private release credentials merely because this module is included.
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
+            def props = new Properties()
+            def propsFile = rootProject.file('local.properties')
+            if (propsFile.exists()) {
+                propsFile.withInputStream { props.load(it) }
+            }
+            def storePath = props.getProperty('VERAGRAM_STORE_FILE', '')
+            if (storePath) {
+                storeFile file(storePath)
+            }
+            storePassword = props.getProperty('VERAGRAM_STORE_PASSWORD', '')
+            keyAlias = props.getProperty('VERAGRAM_KEY_ALIAS', '')
+            keyPassword = props.getProperty('VERAGRAM_KEY_PASSWORD', '')
         }
     }
 
@@ -72,7 +75,6 @@ android {
         debug {
             debuggable true
             jniDebuggable true
-            signingConfig signingConfigs.debug
             applicationIdSuffix ".web"
             minifyEnabled false
             multiDexEnabled true
