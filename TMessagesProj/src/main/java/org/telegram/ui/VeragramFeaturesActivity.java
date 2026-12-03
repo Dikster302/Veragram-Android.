@@ -39,7 +39,7 @@ public class VeragramFeaturesActivity extends BaseFragment {
 
     private static final String[] TITLES = {
         "Progressive text sending (40 ms)",
-        "Custom Premium emoji icon",
+        "Custom app icon",
         "Gradient story avatar ring",
         "Stories for non-Premium users",
         "Custom top background",
@@ -82,7 +82,7 @@ public class VeragramFeaturesActivity extends BaseFragment {
 
     private void onRowClick(int position) {
         if (position == 2) {
-            showOption("Premium emoji icon", new String[]{"Star", "Diamond", "Crown", "Sparkle"}, "premium_emoji_icon_style");
+            showOption("Veragram app icon", new String[]{"Star", "Diamond", "Crown", "Sparkle"}, "premium_emoji_icon_style");
             preferences.edit().putBoolean("premium_emoji_icon", true).apply();
             listView.getAdapter().notifyItemChanged(position);
         } else if (position == 5) {
@@ -113,6 +113,15 @@ public class VeragramFeaturesActivity extends BaseFragment {
             .setTitle(title)
             .setItems(options, (dialog, which) -> {
                 preferences.edit().putInt(preferenceKey, which).apply();
+                if ("premium_emoji_icon_style".equals(preferenceKey)) {
+                    LauncherIconController.LauncherIcon[] icons = {
+                        LauncherIconController.LauncherIcon.PREMIUM,
+                        LauncherIconController.LauncherIcon.AQUA,
+                        LauncherIconController.LauncherIcon.TURBO,
+                        LauncherIconController.LauncherIcon.NOX
+                    };
+                    LauncherIconController.setIcon(icons[which]);
+                }
                 listView.getAdapter().notifyDataSetChanged();
             }).show();
     }
