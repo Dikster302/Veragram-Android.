@@ -263,6 +263,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private final static int edit_theme = 3;
     private final static int reset_settings = 4;
     private final static int day_night_switch = 5;
+    private final static int veragram_story_ring_options = 6;
 
     private RLottieDrawable sunDrawable;
 
@@ -1050,6 +1051,43 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         return true;
     }
 
+    private void showVeragramStoryRingOptions() {
+        if (getParentActivity() == null || ApplicationLoader.applicationContext == null) {
+            return;
+        }
+        SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+        String[] options = new String[] {
+                "Включить: фиолетовый → голубой",
+                "Включить: розовый → оранжевый",
+                "Включить: зелёный → бирюзовый",
+                "Выключить кольцо"
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Кольцо историй Veragram");
+        builder.setItems(options, (dialog, which) -> {
+            SharedPreferences.Editor editor = preferences.edit();
+            if (which == 3) {
+                editor.putBoolean("story_gradient_ring", false);
+            } else {
+                editor.putBoolean("story_gradient_ring", true);
+                if (which == 0) {
+                    editor.putInt("story_gradient_color_1", 0xFF7C4DFF).putInt("story_gradient_color_2", 0xFF00D4FF);
+                } else if (which == 1) {
+                    editor.putInt("story_gradient_color_1", 0xFFFF4D9D).putInt("story_gradient_color_2", 0xFFFFA64D);
+                } else {
+                    editor.putInt("story_gradient_color_1", 0xFF00C853).putInt("story_gradient_color_2", 0xFF00B8D4);
+                }
+            }
+            editor.apply();
+            org.telegram.ui.Stories.StoriesUtilities.updateColors();
+            NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, 0);
+            if (listView != null) {
+                listView.invalidateViews();
+            }
+        });
+        showDialog(builder.create());
+    }
+
     @Override
     public View createView(Context context) {
         setHasOwnBackground(true);
@@ -1076,6 +1114,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             menuItem.addSubItem(edit_theme, R.drawable.msg_edit, getString("EditThemeColors", R.string.EditThemeColors));
             menuItem.addSubItem(create_theme, R.drawable.msg_palette, getString("CreateNewThemeMenu", R.string.CreateNewThemeMenu));
             menuItem.addSubItem(reset_settings, R.drawable.msg_reset, getString("ThemeResetToDefaults", R.string.ThemeResetToDefaults));
+            menuItem.addSubItem(veragram_story_ring_options, R.drawable.msg_palette, "Veragram: кольцо историй");
 
             if (getMessagesController().getContentSettings() == null) {
                 getMessagesController().getContentSettings(settings -> {
@@ -1114,6 +1153,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     }
                 } else if (id == edit_theme) {
                     editTheme();
+                } else if (id == veragram_story_ring_options) {
+                    showVeragramStoryRingOptions();
                 } else if (id == reset_settings) {
                     if (getParentActivity() == null) {
                         return;
