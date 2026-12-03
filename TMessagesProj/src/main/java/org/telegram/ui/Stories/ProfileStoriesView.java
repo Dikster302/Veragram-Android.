@@ -10,10 +10,13 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Path;
 import android.graphics.PathMeasure;
 import android.graphics.PorterDuff;
@@ -32,6 +35,7 @@ import androidx.core.graphics.ColorUtils;
 import com.google.zxing.common.detector.MathUtils;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.ImageReceiver;
@@ -65,6 +69,7 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
     private final Paint readPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint livePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint whitePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint veragramStoryRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final int currentAccount;
     private final long dialogId;
@@ -712,6 +717,20 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
                 if (hasLive) {
                     StoriesUtilities.drawLive(canvas, rect3, segmentsAlpha, avatarImage.getImageReceiver().getVisible(), fragmentTransitionProgress);
                     canvas.restore();
+                }
+
+                SharedPreferences veragramPreferences = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+                if (veragramPreferences.getBoolean("story_gradient_ring", false) && mainCircle != null) {
+                    veragramStoryRingPaint.setStyle(Paint.Style.STROKE);
+                    veragramStoryRingPaint.setStrokeWidth(dpf2(2.8f));
+                    veragramStoryRingPaint.setShader(new LinearGradient(
+                        rect3.left, rect3.top, rect3.right, rect3.bottom,
+                        new int[]{0xFFFF4DCE, 0xFF8B5CFF, 0xFF28C7FA, 0xFFFF4DCE},
+                        null, Shader.TileMode.CLAMP
+                    ));
+                    canvas.drawArc(rect3, -90, 360, false, veragramStoryRingPaint);
+                    veragramStoryRingPaint.setShader(null);
+                    veragramStoryRingPaint.setStyle(Paint.Style.FILL);
                 }
             }
         }
