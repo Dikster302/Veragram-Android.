@@ -52,7 +52,7 @@ The root `local.properties` is ignored by Git. If Android Studio already created
 - Huawei services: disable until a Veragram Huawei app and credentials exist.
 - SMS app hashes: remove upstream hard-coded hashes; verify the correct signing/package configuration before enabling SMS retriever optimizations.
 - Passkeys and FPNV: keep disabled unless the required official-app eligibility is confirmed for the fork.
-- Signing: create a separate Veragram keystore. Never commit it. Do not reuse Specialgram's signing key.
+- Signing: create a separate Veragram keystore. Never commit it. Do not reuse a signing key from any previous client.
 
 ## Confirmed Veragram identity
 
