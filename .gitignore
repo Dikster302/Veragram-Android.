@@ -14,3 +14,13 @@ TMessagesProj_AppHockeyApp/afat/
 TMessagesProj_AppStandalone/afat/
 TMessagesProj_AppHuawei/afat/
 TMessagesProj/jni/ffmpeg/build_android
+# Veragram local secrets and service configuration
+*.jks
+*.keystore
+*.p12
+keystore.properties
+**/google-services.json
+**/agconnect-services.json
+.env
+.env.*
+secrets/
