@@ -676,7 +676,11 @@ public class BotForumHelper extends BaseController {
 
         @Nullable
         public MultiLayoutTypingAnimator getAnimator(long dialogId, int messageId, boolean allowCreate) {
-            final int animatorId = messageId > 0 ? ids.get(messageId, 0) : messageId;
+            int animatorId = messageId > 0 ? ids.get(messageId, 0) : messageId;
+            // Veragram outgoing messages can start their reveal after the server assigned a positive id.
+            if (animatorId == 0 && allowCreate) {
+                animatorId = messageId;
+            }
             if (animatorId == 0) {
                 return null;
             }
@@ -695,7 +699,10 @@ public class BotForumHelper extends BaseController {
         }
 
         public void removeAnimator(long dialogId, int messageId) {
-            final int animatorId = messageId > 0 ? ids.get(messageId, 0) : messageId;
+            int animatorId = messageId > 0 ? ids.get(messageId, 0) : messageId;
+            if (animatorId == 0) {
+                animatorId = messageId;
+            }
             if (animatorId == 0) {
                 return;
             }
