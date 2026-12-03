@@ -6733,10 +6733,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 if (messageObject.type != MessageObject.TYPE_ARTICLE) {
                     botDraftTypingAnimator.setBlocks(messageObject.textLayoutBlocks);
                 }
-                if (!messageObject.isBotPendingDraft && !veragramOutgoingTyping) {
+                if (veragramOutgoingTyping) {
                     final long did = messageObject.getDialogId();
                     final int mid = messageObject.getId();
-
+                    botDraftTypingAnimator.setOnFinishListener(() -> {
+                        if (draftAnimationsPool != null) {
+                            draftAnimationsPool.finishOutgoingAnimator(did, mid);
+                        }
+                    });
+                } else if (!messageObject.isBotPendingDraft) {
+                    final long did = messageObject.getDialogId();
+                    final int mid = messageObject.getId();
                     botDraftTypingAnimator.setOnFinishListener(() -> {
                         if (draftAnimationsPool != null) {
                             draftAnimationsPool.removeAnimator(did, mid);
