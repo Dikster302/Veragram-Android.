@@ -157,3 +157,45 @@ android {
 telegramApp {
     apkName = "app-huawei.apk"
 }
+
+// Refuse distributable builds until Veragram-owned API credentials and signing are configured.
+def verifyVeragramReleaseConfig = tasks.register("verifyVeragramReleaseConfig") {
+    doLast {
+        def props = new Properties()
+        def propsFile = rootProject.file('local.properties')
+        if (!propsFile.exists()) {
+            throw new GradleException("Create root local.properties and configure Veragram API credentials and release signing.")
+        }
+        propsFile.withInputStream { props.load(it) }
+        def required = [
+                'VERAGRAM_API_ID',
+                'VERAGRAM_API_HASH',
+                'VERAGRAM_STORE_FILE',
+                'VERAGRAM_STORE_PASSWORD',
+                'VERAGRAM_KEY_ALIAS',
+                'VERAGRAM_KEY_PASSWORD'
+        ]
+        def missing = required.findAll { !props.getProperty(it, '').trim() }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Missing Veragram release settings in local.properties: " + missing.join(', '))
+        }
+        def keystore = new File(props.getProperty('VERAGRAM_STORE_FILE'))
+        if (!keystore.isAbsolute()) {
+            keystore = new File(rootProject.projectDir, props.getProperty('VERAGRAM_STORE_FILE'))
+        }
+        if (!keystore.isFile()) {
+            throw new GradleException("Veragram release keystore not found: " + keystore)
+        }
+        if (!(props.getProperty('VERAGRAM_API_ID') ==~ /[0-9]+/) || props.getProperty('VERAGRAM_API_ID').toInteger() <= 0) {
+            throw new GradleException("VERAGRAM_API_ID must be a positive numeric ID.")
+        }
+    }
+}
+
+tasks.configureEach { candidate ->
+    def taskName = candidate.name.toLowerCase()
+    if ((taskName.startsWith('assemble') || taskName.startsWith('bundle') || taskName.startsWith('package')) &&
+            (taskName.contains('release') || taskName.contains('standalone'))) {
+        candidate.dependsOn verifyVeragramReleaseConfig
+    }
+}
