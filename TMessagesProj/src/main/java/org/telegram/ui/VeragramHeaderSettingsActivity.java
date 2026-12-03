@@ -98,7 +98,7 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
             row.setTextColor(0xffeeeeee);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(20, 0, 20, 0);
-            row.setBackgroundResource(R.drawable.list_selector);
+            row.setBackgroundColor(Color.TRANSPARENT);
             row.setLayoutParams(new RecyclerView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, (int) (56 * context.getResources().getDisplayMetrics().density)
             ));
@@ -191,8 +191,8 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
                 paint.setColor(0x8878f5d8);
                 Path aurora = new Path();
                 aurora.moveTo(0, h * .65f);
-                aurora.cubicTo(w * .28f, h * (.2f + .08f * Math.sin(phase * 6.28f)),
-                    w * .55f, h * (.9f - .1f * Math.cos(phase * 6.28f)), w, h * .42f);
+                aurora.cubicTo(w * .28f, h * (float) (.2f + .08f * Math.sin(phase * 6.28f)),
+                    w * .55f, h * (float) (.9f - .1f * Math.cos(phase * 6.28f)), w, h * .42f);
                 canvas.drawPath(aurora, paint);
                 paint.setStyle(Paint.Style.FILL);
             } else if (style == 4) {
