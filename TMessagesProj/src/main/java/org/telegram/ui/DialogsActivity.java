@@ -569,6 +569,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private BackDrawable backDrawable;
 
     private final Paint actionBarDefaultPaint = new Paint();
+    private VeragramHeaderSettingsActivity.HeaderPreview veragramHeaderBackground;
 
     private @Nullable ImageView actionModeCloseView;
     private NumberTextView selectedDialogsCountTextView;
@@ -3115,15 +3116,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (!onlySelect && folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             SharedPreferences headerPreferences = ApplicationLoader.applicationContext.getSharedPreferences(
                     VeragramHeaderSettingsActivity.PREFS, Context.MODE_PRIVATE);
-            VeragramHeaderSettingsActivity.HeaderPreview headerBackground =
-                    new VeragramHeaderSettingsActivity.HeaderPreview(context);
-            headerBackground.setStyle(headerPreferences.getInt(
+            veragramHeaderBackground = new VeragramHeaderSettingsActivity.HeaderPreview(context);
+            veragramHeaderBackground.setStyle(headerPreferences.getInt(
                     VeragramHeaderSettingsActivity.KEY_HEADER_STYLE, 0));
-            headerBackground.setShowBranding(false);
-            headerBackground.setClickable(false);
-            headerBackground.setFocusable(false);
-            headerBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            actionBar.addView(headerBackground, 0,
+            veragramHeaderBackground.setShowBranding(false);
+            veragramHeaderBackground.setClickable(false);
+            veragramHeaderBackground.setFocusable(false);
+            veragramHeaderBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            actionBar.addView(veragramHeaderBackground, 0,
                     LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         }
 
@@ -7040,6 +7040,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        if (veragramHeaderBackground != null && ApplicationLoader.applicationContext != null) {
+            SharedPreferences headerPreferences = ApplicationLoader.applicationContext.getSharedPreferences(
+                    VeragramHeaderSettingsActivity.PREFS, Context.MODE_PRIVATE);
+            veragramHeaderBackground.setStyle(headerPreferences.getInt(
+                    VeragramHeaderSettingsActivity.KEY_HEADER_STYLE, 0));
+        }
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
