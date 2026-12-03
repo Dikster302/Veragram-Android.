@@ -41,17 +41,17 @@ public class VeragramFeaturesActivity extends BaseFragment {
     private SharedPreferences preferences;
 
     @Override
-    protected boolean useSimpleActionBar() {
-        return true;
-    }
+    // Use the standard fragment ActionBar. This screen is a regular settings page,
+    // not a simple-glass page; mixing the simple header with a plain RecyclerView
+    // lets the previous settings content show through underneath.
 
     @Override
     public View createView(Context context) {
         setHasOwnBackground(true);
         preferences = ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        simpleActionBar.setTitle("Veragram");
-        simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+        actionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        actionBar.setTitle("Veragram");
+        actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
                 if (id == -1) finishFragment();
