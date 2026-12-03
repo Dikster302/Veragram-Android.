@@ -11786,8 +11786,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (messageEditText == null || index[0] >= codePoints.length) {
                             if (messageEditText != null) {
                                 messageEditText.setText(originalText);
-                                veragramProgressiveSendRunning = false;
+                                // Keep the guard set during this one real send to prevent restarting the animation.
                                 sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, allowConfirm);
+                                veragramProgressiveSendRunning = false;
                             } else {
                                 veragramProgressiveSendRunning = false;
                             }
