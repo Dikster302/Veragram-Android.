@@ -3109,6 +3109,24 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         actionBar.getAdditionalSubTitleOverlayContainer().setTranslationX(dp(4));
         actionBar.getAdditionalSubTitleOverlayContainer().setTranslationY(-dp(3));
 
+        // Veragram animated artwork is drawn as the first ActionBar child, behind
+        // Telegram's existing title and controls. It does not participate in list
+        // measurement, stories layout, folder paging, or dialog-row sizing.
+        if (!onlySelect && folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            SharedPreferences headerPreferences = ApplicationLoader.applicationContext.getSharedPreferences(
+                    VeragramHeaderSettingsActivity.PREFS, Context.MODE_PRIVATE);
+            VeragramHeaderSettingsActivity.HeaderPreview headerBackground =
+                    new VeragramHeaderSettingsActivity.HeaderPreview(context);
+            headerBackground.setStyle(headerPreferences.getInt(
+                    VeragramHeaderSettingsActivity.KEY_HEADER_STYLE, 0));
+            headerBackground.setShowBranding(false);
+            headerBackground.setClickable(false);
+            headerBackground.setFocusable(false);
+            headerBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            actionBar.addView(headerBackground, 0,
+                    LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        }
+
         if (inPreviewMode || AndroidUtilities.isTablet() && folderId != 0 && !isArchive()) {
             actionBar.setOccupyStatusBar(false);
         }
