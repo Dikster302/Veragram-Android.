@@ -40,11 +40,9 @@ public class VeragramFeaturesActivity extends BaseFragment {
     private RecyclerListView listView;
     private SharedPreferences preferences;
 
-    @Override
     // Use the standard fragment ActionBar. This screen is a regular settings page,
     // not a simple-glass page; mixing the simple header with a plain RecyclerView
     // lets the previous settings content show through underneath.
-
     @Override
     public View createView(Context context) {
         setHasOwnBackground(true);
@@ -74,7 +72,6 @@ public class VeragramFeaturesActivity extends BaseFragment {
         switch (position) {
             case APP_ICON:
                 showOption("Veragram app icon", new String[]{"Default", "Premium", "Aqua", "Turbo", "Nox"}, "premium_emoji_icon_style");
-                preferences.edit().putBoolean("premium_emoji_icon", true).apply();
                 break;
             case STORY_RING:
                 presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
@@ -84,11 +81,9 @@ public class VeragramFeaturesActivity extends BaseFragment {
                 break;
             case TOP_BACKGROUND:
                 showOption("Top background", new String[]{"Cosmic", "Aurora", "Deep space", "Solid dark"}, "top_background_style");
-                preferences.edit().putBoolean("custom_background", true).apply();
                 break;
             case THEME_TEMPLATES:
                 showOption("Veragram theme template", new String[]{"Midnight", "Cosmic blue", "Aurora", "Minimal"}, "theme_template");
-                preferences.edit().putBoolean("custom_themes", true).apply();
                 break;
             case MUTE_COMMAND:
                 toggle("mute_command", position);
@@ -107,6 +102,7 @@ public class VeragramFeaturesActivity extends BaseFragment {
             .setItems(options, (dialog, which) -> {
                 preferences.edit().putInt(preferenceKey, which).apply();
                 if ("premium_emoji_icon_style".equals(preferenceKey)) {
+                    preferences.edit().putBoolean("premium_emoji_icon", which != 0).apply();
                     LauncherIconController.LauncherIcon[] icons = {
                         LauncherIconController.LauncherIcon.DEFAULT,
                         LauncherIconController.LauncherIcon.PREMIUM,
@@ -115,6 +111,10 @@ public class VeragramFeaturesActivity extends BaseFragment {
                         LauncherIconController.LauncherIcon.NOX
                     };
                     LauncherIconController.setIcon(icons[which]);
+                } else if ("top_background_style".equals(preferenceKey)) {
+                    preferences.edit().putBoolean("custom_background", true).apply();
+                } else if ("theme_template".equals(preferenceKey)) {
+                    preferences.edit().putBoolean("custom_themes", true).apply();
                 }
                 listView.getAdapter().notifyDataSetChanged();
             }).show();
