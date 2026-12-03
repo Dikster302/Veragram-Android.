@@ -25,6 +25,9 @@ jobs:
     env:
       VERAGRAM_API_ID: ${{ secrets.VERAGRAM_API_ID }}
       VERAGRAM_API_HASH: ${{ secrets.VERAGRAM_API_HASH }}
+      VERAGRAM_STORE_PASSWORD: ${{ secrets.VERAGRAM_STORE_PASSWORD }}
+      VERAGRAM_KEY_PASSWORD: ${{ secrets.VERAGRAM_KEY_PASSWORD }}
+      VERAGRAM_KEY_ALIAS: ${{ secrets.VERAGRAM_KEY_ALIAS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,6 +52,15 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore persistent signing key
+        shell: bash
+        env:
+          VERAGRAM_KEYSTORE_BASE64: ${{ secrets.VERAGRAM_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$VERAGRAM_KEYSTORE_BASE64" || { echo "Missing VERAGRAM_KEYSTORE_BASE64 secret"; exit 1; }
+          echo "$VERAGRAM_KEYSTORE_BASE64" | base64 --decode > veragram-stable.jks
+          test -s veragram-stable.jks
 
       - name: Set build version
         shell: bash
