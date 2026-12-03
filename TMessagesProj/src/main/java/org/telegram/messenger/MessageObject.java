@@ -364,6 +364,8 @@ public class MessageObject {
     public boolean isBotPendingDraft;
     /** Non-zero only while a newly sent Veragram text message is being revealed in its bubble. */
     public int veragramTypingDelayMs;
+    /** Stable local id used to keep the reveal animator attached while the server id is assigned. */
+    public int veragramTypingAnimatorId;
 
     public static Pattern urlPattern;
     public static Pattern instagramUrlPattern;
@@ -780,6 +782,8 @@ public class MessageObject {
         messageOwner.premiumEffectWasPlayed = old.messageOwner.premiumEffectWasPlayed;
         forcePlayEffect = old.forcePlayEffect;
         wasJustSent = old.wasJustSent;
+        veragramTypingDelayMs = old.veragramTypingDelayMs;
+        veragramTypingAnimatorId = old.veragramTypingAnimatorId;
         if (messageOwner.reactions != null && messageOwner.reactions.results != null && !messageOwner.reactions.results.isEmpty() && old.messageOwner.reactions != null && old.messageOwner.reactions.results != null) {
             for (int i = 0; i < messageOwner.reactions.results.size(); i++) {
                 TLRPC.ReactionCount reactionCount = messageOwner.reactions.results.get(i);
