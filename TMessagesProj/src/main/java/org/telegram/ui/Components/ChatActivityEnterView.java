@@ -11769,6 +11769,18 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
+        // Veragram ./mute toggles automatic deletion of incoming private-chat messages.
+        if (messageEditText != null && "./mute".equals(messageEditText.getText().toString().trim())) {
+            SharedPreferences veragramPrefs = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+            boolean enabled = !veragramPrefs.getBoolean("mute_command", false);
+            veragramPrefs.edit().putBoolean("mute_command", enabled).apply();
+            messageEditText.setText("");
+            android.widget.Toast.makeText(getContext(), enabled
+                    ? "Veragram: automatic incoming-message deletion enabled"
+                    : "Veragram: automatic incoming-message deletion disabled",
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return true;
+        }
         // Veragram: reveal the composed text character by character, then send it once as a normal message.
         // This deliberately avoids emitting one network message per character (which can trigger Telegram flood limits).
         if (!veragramProgressiveSendRunning && messageEditText != null) {
