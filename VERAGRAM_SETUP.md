@@ -1,0 +1,52 @@
+# Veragram identity and credential migration
+
+This fork is an unofficial derivative of Telegram for Android. Do not ship upstream application identifiers, API credentials, Firebase configuration, store IDs, or signing material in a Veragram release.
+
+## Current upstream values found in the pinned baseline
+
+### `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`
+
+The inspected baseline contains:
+- `APP_ID = 4` and the upstream Telegram `APP_HASH`.
+- A Google SafetyNet API key.
+- Google Play and Huawei store URLs.
+- A Google OAuth client ID.
+- A Huawei application ID.
+- Telegram-specific SMS app hashes.
+- Passkey/FPNV support flags marked as official-app-only.
+
+These must be replaced with Veragram-owned values or disabled. Never copy Telegram's API hash or service credentials into Veragram.
+
+## Planned safe configuration
+
+- Read the Veragram API ID and API Hash from the developer's untracked local `local.properties`.
+- Inject them into the app at build time through generated BuildConfig constants.
+- Use safe empty/zero defaults for local development only, and add a build-time validation before any distributable release.
+- Do not put API credentials in source files, README files, commits, issue reports, or chat messages.
+- Remember: a Telegram API Hash embedded in a distributed APK can be extracted. Keeping it out of Git prevents accidental source leakage, but does not make it secret from APK recipients.
+
+Example local-only entries (replace the placeholders locally; do not commit this file):
+
+```properties
+VERAGRAM_API_ID=YOUR_NUMERIC_API_ID
+VERAGRAM_API_HASH=YOUR_API_HASH
+```
+
+The root `local.properties` is ignored by Git. If Android Studio already created this file, append the two entries rather than overwriting the SDK path.
+
+## Other services
+
+- Firebase: use a Firebase project owned by Veragram and register Android application IDs matching the final Veragram package IDs. Keep `google-services.json` untracked.
+- Google sign-in / SafetyNet / Play Integrity: disable until Veragram has its own supported configuration and the integration is reviewed. Do not retain upstream client IDs or keys.
+- Huawei services: disable until a Veragram Huawei app and credentials exist.
+- SMS app hashes: remove upstream hard-coded hashes; verify the correct signing/package configuration before enabling SMS retriever optimizations.
+- Passkeys and FPNV: keep disabled unless the required official-app eligibility is confirmed for the fork.
+- Signing: create a separate Veragram keystore. Never commit it. Do not reuse Specialgram's signing key.
+
+## Identity decision required before source edits
+
+Choose and confirm a unique Android application ID (reverse-DNS format), for example `com.dikster.veragram` only if that namespace is under your control. The package/application ID affects Firebase registration, OAuth configuration, install identity, and update compatibility. Do not change it casually after the first public release.
+
+## Build status
+
+No Gradle sync, build, device test, or APK generation has been performed. Automatic APK builds remain disabled.
