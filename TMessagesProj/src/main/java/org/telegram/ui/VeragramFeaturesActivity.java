@@ -85,7 +85,9 @@ public class VeragramFeaturesActivity extends BaseFragment {
     }
 
     private void onRowClick(int position) {
-        if (position == 2) {
+        if (position == 3) {
+            presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
+        } else if (position == 2) {
             showOption("Veragram app icon", new String[]{"Default", "Premium", "Aqua", "Turbo", "Nox"}, "premium_emoji_icon_style");
             preferences.edit().putBoolean("premium_emoji_icon", true).apply();
             listView.getAdapter().notifyItemChanged(position);
@@ -159,8 +161,8 @@ public class VeragramFeaturesActivity extends BaseFragment {
         @Override
         public int getItemViewType(int position) {
             if (position == 0) return 0;
+            if (position == 3 || position == 8) return 2;
             if (position >= 1 && position <= 7) return 1;
-            if (position == 8) return 2;
             return 3;
         }
 
@@ -168,6 +170,9 @@ public class VeragramFeaturesActivity extends BaseFragment {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             if (position == 0) {
                 ((HeaderCell) holder.itemView).setText("My features");
+            } else if (position == 3) {
+                ((TextSettingsCell) holder.itemView).setTextAndValue(
+                    "Gradient story avatar ring", "Appearance settings", true);
             } else if (position >= 1 && position <= 7) {
                 int index = position - 1;
                 ((TextCheckCell) holder.itemView).setTextAndCheck(
