@@ -20,6 +20,7 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.view.HapticFeedbackConstants;
@@ -666,6 +667,15 @@ public class StoriesUtilities {
     private static final RectF forumRect = new RectF();
 
     private static void drawCircleInternal(Canvas canvas, View view, AvatarStoryParams params, Paint paint, boolean isForum) {
+        if (isVeragramStoryGradientEnabled() && paint.getShader() != null) {
+            GradientTools activeTools = null;
+            if (storiesGradientTools[0] != null && storiesGradientTools[0].paint == paint) activeTools = storiesGradientTools[0];
+            else if (storiesGradientTools[1] != null && storiesGradientTools[1].paint == paint) activeTools = storiesGradientTools[1];
+            if (activeTools != null) {
+                activeTools.setRotation((SystemClock.uptimeMillis() % 12000L) * (360f / 12000f));
+                if (view != null) view.postInvalidateOnAnimation();
+            }
+        }
         if (isForum) {
             forumRect.set(rectTmp);
             forumRect.inset(dp(0.5f), dp(0.5f));
@@ -749,7 +759,7 @@ public class StoriesUtilities {
         return ApplicationLoader.applicationContext != null
                 && ApplicationLoader.applicationContext
                 .getSharedPreferences("veragram_features", Context.MODE_PRIVATE)
-                .getBoolean("story_gradient_ring", false);
+                .getBoolean("story_gradient_ring", true);
     }
 
     public static Paint getUnreadCirclePaint(ImageReceiver avatarImage, boolean isDialogCell) {
@@ -773,7 +783,7 @@ public class StoriesUtilities {
             storiesGradientTools[i].isDiagonal = true;
             storiesGradientTools[i].isRotate = true;
             if (isVeragramStoryGradientEnabled()) {
-                storiesGradientTools[i].setColors(Color.parseColor("#7C4DFF"), Color.parseColor("#00D4FF"));
+                storiesGradientTools[i].setColors(ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE).getInt("story_gradient_color_1", Color.parseColor("#7C4DFF")), ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE).getInt("story_gradient_color_2", Color.parseColor("#00D4FF")));
             } else if (isDialogCell) {
                 storiesGradientTools[i].setColors(Theme.getColor(Theme.key_stories_circle_dialog1), Theme.getColor(Theme.key_stories_circle_dialog2));
             } else {
@@ -794,14 +804,14 @@ public class StoriesUtilities {
         }
         if (storiesGradientTools[0] != null) {
             if (isVeragramStoryGradientEnabled()) {
-                storiesGradientTools[0].setColors(Color.parseColor("#7C4DFF"), Color.parseColor("#00D4FF"));
+                storiesGradientTools[0].setColors(ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE).getInt("story_gradient_color_1", Color.parseColor("#7C4DFF")), ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE).getInt("story_gradient_color_2", Color.parseColor("#00D4FF")));
             } else {
                 storiesGradientTools[0].setColors(Theme.getColor(Theme.key_stories_circle_dialog1), Theme.getColor(Theme.key_stories_circle_dialog2));
             }
         }
         if (storiesGradientTools[1] != null) {
             if (isVeragramStoryGradientEnabled()) {
-                storiesGradientTools[1].setColors(Color.parseColor("#7C4DFF"), Color.parseColor("#00D4FF"));
+                storiesGradientTools[1].setColors(ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE).getInt("story_gradient_color_1", Color.parseColor("#7C4DFF")), ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE).getInt("story_gradient_color_2", Color.parseColor("#00D4FF")));
             } else {
                 storiesGradientTools[1].setColors(Theme.getColor(Theme.key_stories_circle1), Theme.getColor(Theme.key_stories_circle2));
             }
