@@ -12,7 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.LauncherIconController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -22,6 +24,7 @@ import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Stories.StoriesUtilities;
 
 /** Settings for Veragram-only features. Feature switches are opt-in and persisted locally. */
 public class VeragramFeaturesActivity extends BaseFragment {
@@ -99,6 +102,11 @@ public class VeragramFeaturesActivity extends BaseFragment {
             String key = KEYS[index];
             boolean enabled = !preferences.getBoolean(key, false);
             preferences.edit().putBoolean(key, enabled).apply();
+            if ("story_gradient_ring".equals(key)) {
+                StoriesUtilities.updateColors();
+                NotificationCenter.getInstance(UserConfig.selectedAccount)
+                    .postNotificationName(NotificationCenter.updateInterfaces, 0);
+            }
             listView.getAdapter().notifyItemChanged(position);
         } else if (position == 8) {
             new AlertDialog.Builder(getParentActivity())
