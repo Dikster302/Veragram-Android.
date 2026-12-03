@@ -19,8 +19,8 @@ These must be replaced with Veragram-owned values or disabled. Never copy Telegr
 
 ## Planned safe configuration
 
-- Read the Veragram API ID and API Hash from the developer's untracked local `local.properties`.
-- Inject them into the app at build time through generated BuildConfig constants.
+- Read `VERAGRAM_API_ID` and `VERAGRAM_API_HASH` from the developer's untracked root `local.properties`.
+- Inject them into the `TMessagesProj` library at build time through generated BuildConfig constants.
 - Use safe empty/zero defaults for local development only, and add a build-time validation before any distributable release.
 - Do not put API credentials in source files, README files, commits, issue reports, or chat messages.
 - Remember: a Telegram API Hash embedded in a distributed APK can be extracted. Keeping it out of Git prevents accidental source leakage, but does not make it secret from APK recipients.
@@ -33,6 +33,15 @@ VERAGRAM_API_HASH=YOUR_API_HASH
 ```
 
 The root `local.properties` is ignored by Git. If Android Studio already created this file, append the two entries rather than overwriting the SDK path.
+
+## Current source changes
+
+- `APP_PACKAGE` is set to `com.dikster.veragram`.
+- Upstream Telegram API ID/Hash have been removed from `BuildVars.java`; the app reads local generated values instead.
+- Upstream SafetyNet, Play Store, Huawei, Google OAuth and Telegram SMS app-hash identifiers have been cleared.
+- Upstream-only passkey/FPNV support and the built-in update check are disabled.
+- Google Play Billing is marked unavailable until Veragram's own payment design is implemented.
+- These changes have not yet been Gradle-compiled or device-tested.
 
 ## Other services
 
