@@ -83,6 +83,8 @@ public class VeragramFeaturesActivity extends BaseFragment {
     private void onRowClick(int position) {
         if (position == 2) {
             showOption("Premium emoji icon", new String[]{"Star", "Diamond", "Crown", "Sparkle"}, "premium_emoji_icon_style");
+            preferences.edit().putBoolean("premium_emoji_icon", true).apply();
+            listView.getAdapter().notifyItemChanged(position);
         } else if (position == 5) {
             showOption("Top background", new String[]{"Cosmic", "Aurora", "Deep space", "Solid dark"}, "top_background_style");
             preferences.edit().putBoolean("custom_background", true).apply();
