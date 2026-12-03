@@ -47,6 +47,16 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Set build version
+        shell: bash
+        run: |
+          BUILD_INDEX=$((GITHUB_RUN_NUMBER - 1 + GITHUB_RUN_ATTEMPT - 1))
+          VERSION_CODE=$((7404 + BUILD_INDEX))
+          VERSION_NAME="0.1.${BUILD_INDEX}"
+          sed -i -E "s/^APP_VERSION_CODE=.*/APP_VERSION_CODE=$VERSION_CODE/" gradle.properties
+          sed -i -E "s/^APP_VERSION_NAME=.*/APP_VERSION_NAME=$VERSION_NAME/" gradle.properties
+          echo "Building Veragram $VERSION_NAME (versionCode $VERSION_CODE)"
+
       - name: Build debug APK
         run: ./gradlew --no-daemon :TMessagesProj_App:assembleAfatDebug
 
