@@ -11776,7 +11776,14 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (veragramPrefs.getBoolean("progressive_send", false)) {
                 final String originalText = messageEditText.getText().toString();
                 if (!TextUtils.isEmpty(originalText)) {
-                    final int[] codePoints = originalText.codePoints().toArray();
+                    final int codePointCount = originalText.codePointCount(0, originalText.length());
+                    final int[] codePoints = new int[codePointCount];
+                    int textOffset = 0;
+                    for (int codePointIndex = 0; codePointIndex < codePointCount; codePointIndex++) {
+                        int codePoint = originalText.codePointAt(textOffset);
+                        codePoints[codePointIndex] = codePoint;
+                        textOffset += Character.charCount(codePoint);
+                    }
                     final int delayMs = Math.max(40, Math.min(500, veragramPrefs.getInt("progressive_send_delay_ms", 40)));
                     veragramProgressiveSendRunning = true;
                     messageEditText.setText("");
