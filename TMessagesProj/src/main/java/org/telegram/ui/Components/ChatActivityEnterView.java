@@ -593,7 +593,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     public EditTextCaption messageEditText;
     private SlowModeBtn slowModeButton;
     private int slowModeTimer;
-    private boolean veragramProgressiveSendRunning;
     private Runnable updateSlowModeRunnable;
     private SendButtonBlockedByTypingView sendButtonBlockedByTypingView;
     private SendButton sendButton;
@@ -11781,48 +11780,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     android.widget.Toast.LENGTH_SHORT).show();
             return true;
         }
-        // Veragram: reveal the composed text character by character, then send it once as a normal message.
-        // This deliberately avoids emitting one network message per character (which can trigger Telegram flood limits).
-        if (!veragramProgressiveSendRunning && messageEditText != null) {
-            SharedPreferences veragramPrefs = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
-            if (veragramPrefs.getBoolean("progressive_send", false)) {
-                final String originalText = messageEditText.getText().toString();
-                if (!TextUtils.isEmpty(originalText)) {
-                    final int codePointCount = originalText.codePointCount(0, originalText.length());
-                    final int[] codePoints = new int[codePointCount];
-                    int textOffset = 0;
-                    for (int codePointIndex = 0; codePointIndex < codePointCount; codePointIndex++) {
-                        int codePoint = originalText.codePointAt(textOffset);
-                        codePoints[codePointIndex] = codePoint;
-                        textOffset += Character.charCount(codePoint);
-                    }
-                    final int delayMs = Math.max(40, Math.min(500, veragramPrefs.getInt("progressive_send_delay_ms", 40)));
-                    veragramProgressiveSendRunning = true;
-                    messageEditText.setText("");
-                    final int[] index = {0};
-                    final Runnable[] typeNext = new Runnable[1];
-                    typeNext[0] = () -> {
-                        if (messageEditText == null || index[0] >= codePoints.length) {
-                            if (messageEditText != null) {
-                                messageEditText.setText(originalText);
-                                // Keep the guard set during this one real send to prevent restarting the animation.
-                                sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, allowConfirm);
-                                veragramProgressiveSendRunning = false;
-                            } else {
-                                veragramProgressiveSendRunning = false;
-                            }
-                            return;
-                        }
-                        int end = ++index[0];
-                        messageEditText.setText(new String(codePoints, 0, end));
-                        messageEditText.setSelection(messageEditText.length());
-                        AndroidUtilities.runOnUIThread(typeNext[0], delayMs);
-                    };
-                    AndroidUtilities.runOnUIThread(typeNext[0]);
-                    return false;
-                }
-            }
-        }
+        // Veragram progressive sending is animated on the outgoing message bubble after local message creation.
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
 
         final Runnable send = () -> {
