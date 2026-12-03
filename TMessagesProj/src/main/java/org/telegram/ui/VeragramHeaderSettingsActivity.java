@@ -11,6 +11,7 @@ import android.graphics.Path;
 import android.graphics.Shader;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewParent;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
@@ -133,6 +134,18 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
             animator.addUpdateListener(a -> {
                 phase = (float) a.getAnimatedValue();
                 invalidate();
+                // The expanded scene is drawn by DialogsActivity.ContentView, outside
+                // this ActionBar child's bounds. Invalidate ancestors so stories and
+                // folder-tab portions are animated on every frame as well.
+                if (!drawInView) {
+                    ViewParent parent = getParent();
+                    while (parent != null) {
+                        if (parent instanceof View) {
+                            ((View) parent).invalidate();
+                        }
+                        parent = parent.getParent();
+                    }
+                }
             });
         }
 
