@@ -5323,6 +5323,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 reply = null;
             }
             newMsgObj = new MessageObject(currentAccount, newMsg, reply, true, true);
+            if (retryMessageObject == null && scheduleDate == 0 && newMsgObj.type == MessageObject.TYPE_TEXT && !TextUtils.isEmpty(message)) {
+                SharedPreferences veragramPrefs = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", 0);
+                if (veragramPrefs.getBoolean("progressive_send", false)) {
+                    newMsgObj.veragramTypingDelayMs = Math.max(40, Math.min(500, veragramPrefs.getInt("progressive_send_delay_ms", 40)));
+                }
+            }
             newMsgObj.sendAnimationData = sendAnimationData;
             newMsgObj.wasJustSent = true;
             newMsgObj.sentHighQuality = sendMessageParams.sendingHighQuality;
