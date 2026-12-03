@@ -83,7 +83,7 @@ public class VeragramFeaturesActivity extends BaseFragment {
 
     private void onRowClick(int position) {
         if (position == 2) {
-            showOption("Veragram app icon", new String[]{"Star", "Diamond", "Crown", "Sparkle"}, "premium_emoji_icon_style");
+            showOption("Veragram app icon", new String[]{"Default", "Premium", "Aqua", "Turbo", "Nox"}, "premium_emoji_icon_style");
             preferences.edit().putBoolean("premium_emoji_icon", true).apply();
             listView.getAdapter().notifyItemChanged(position);
         } else if (position == 5) {
@@ -116,6 +116,7 @@ public class VeragramFeaturesActivity extends BaseFragment {
                 preferences.edit().putInt(preferenceKey, which).apply();
                 if ("premium_emoji_icon_style".equals(preferenceKey)) {
                     LauncherIconController.LauncherIcon[] icons = {
+                        LauncherIconController.LauncherIcon.DEFAULT,
                         LauncherIconController.LauncherIcon.PREMIUM,
                         LauncherIconController.LauncherIcon.AQUA,
                         LauncherIconController.LauncherIcon.TURBO,
