@@ -673,6 +673,7 @@ public class BotForumHelper extends BaseController {
     public static class BotDraftAnimationsPool {
         private final DialogTopicIdKeyMap<MultiLayoutTypingAnimator> animators = new DialogTopicIdKeyMap<>();
         private final SparseIntArray ids = new SparseIntArray();   // messageId -> pendingId;
+        private final SparseIntArray completedIds = new SparseIntArray();
 
         @Nullable
         public MultiLayoutTypingAnimator getAnimator(long dialogId, int messageId, boolean allowCreate) {
@@ -681,7 +682,7 @@ public class BotForumHelper extends BaseController {
             if (animatorId == 0 && allowCreate) {
                 animatorId = messageId;
             }
-            if (animatorId == 0) {
+            if (animatorId == 0 || completedIds.get(animatorId, 0) != 0) {
                 return null;
             }
 
@@ -708,6 +709,7 @@ public class BotForumHelper extends BaseController {
             }
 
             animators.remove(dialogId, 0, animatorId);
+            completedIds.put(animatorId, 1);
         }
     }
 
