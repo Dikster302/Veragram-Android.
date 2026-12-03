@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - veragram/gradle-env-secrets
+      - veragram/post-send-typing
     paths:
       - '.github/workflows/veragram-debug-build.yml'
       - 'TMessagesProj/**'
