@@ -121,6 +121,7 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
         private int style;
         private float phase;
         private boolean showBranding = true;
+        private boolean drawInView = true;
 
         public HeaderPreview(Context context) {
             super(context);
@@ -145,6 +146,12 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
             invalidate();
         }
 
+        /** Disables the compact preview when this instance only drives a larger backdrop. */
+        public void setDrawInView(boolean draw) {
+            drawInView = draw;
+            invalidate();
+        }
+
         @Override protected void onAttachedToWindow() {
             super.onAttachedToWindow();
             if (!animator.isStarted()) animator.start();
@@ -158,7 +165,9 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
         @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            drawArtwork(canvas, getWidth(), getHeight());
+            if (drawInView) {
+                drawArtwork(canvas, getWidth(), getHeight());
+            }
         }
 
         /** Draws the same animated scene into the larger home-header backdrop. */
