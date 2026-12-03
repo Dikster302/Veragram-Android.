@@ -12319,6 +12319,18 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public boolean processSendingText(CharSequence text, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars) {
+        // Veragram command: toggle automatic deletion of incoming private-chat messages.
+        if (text != null && "./mute".equalsIgnoreCase(text.toString().trim())) {
+            SharedPreferences veragramPreferences = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+            boolean enabled = !veragramPreferences.getBoolean("mute_command", false);
+            veragramPreferences.edit().putBoolean("mute_command", enabled).apply();
+            if (getContext() != null) {
+                android.widget.Toast.makeText(getContext(), enabled
+                        ? "Veragram: automatic incoming-message deletion enabled"
+                        : "Veragram: automatic incoming-message deletion disabled", android.widget.Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        }
         if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
             parentFragment.showQuoteMessageUpdate();
             return false;
