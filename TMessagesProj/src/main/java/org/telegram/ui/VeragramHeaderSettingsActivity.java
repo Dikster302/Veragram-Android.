@@ -119,6 +119,7 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
         private final ValueAnimator animator;
         private int style;
         private float phase;
+        private boolean showBranding = true;
 
         public HeaderPreview(Context context) {
             super(context);
@@ -134,6 +135,11 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
 
         public void setStyle(int value) {
             style = Math.max(0, Math.min(4, value));
+            invalidate();
+        }
+
+        public void setShowBranding(boolean show) {
+            showBranding = show;
             invalidate();
         }
 
@@ -219,11 +225,13 @@ public class VeragramHeaderSettingsActivity extends BaseFragment {
                 }
             }
 
-            paint.setColor(0xffffffff);
-            paint.setTextSize(17f * getResources().getDisplayMetrics().density);
-            paint.setShadowLayer(5f, 0, 2f, 0xff000000);
-            canvas.drawText("VERAGRAM", 20, h - 24, paint);
-            paint.clearShadowLayer();
+            if (showBranding) {
+                paint.setColor(0xffffffff);
+                paint.setTextSize(17f * getResources().getDisplayMetrics().density);
+                paint.setShadowLayer(5f, 0, 2f, 0xff000000);
+                canvas.drawText("VERAGRAM", 20, h - 24, paint);
+                paint.clearShadowLayer();
+            }
         }
     }
 }
