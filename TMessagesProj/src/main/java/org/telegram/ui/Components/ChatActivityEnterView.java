@@ -593,6 +593,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     public EditTextCaption messageEditText;
     private SlowModeBtn slowModeButton;
     private int slowModeTimer;
+    private boolean veragramProgressiveSendRunning;
     private Runnable updateSlowModeRunnable;
     private SendButtonBlockedByTypingView sendButtonBlockedByTypingView;
     private SendButton sendButton;
@@ -11768,6 +11769,40 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
+        // Veragram: reveal the composed text character by character, then send it once as a normal message.
+        // This deliberately avoids emitting one network message per character (which can trigger Telegram flood limits).
+        if (!veragramProgressiveSendRunning && messageEditText != null) {
+            SharedPreferences veragramPrefs = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
+            if (veragramPrefs.getBoolean("progressive_send", false)) {
+                final String originalText = messageEditText.getText().toString();
+                if (!TextUtils.isEmpty(originalText)) {
+                    final int[] codePoints = originalText.codePoints().toArray();
+                    final int delayMs = Math.max(40, Math.min(500, veragramPrefs.getInt("progressive_send_delay_ms", 40)));
+                    veragramProgressiveSendRunning = true;
+                    messageEditText.setText("");
+                    final int[] index = {0};
+                    final Runnable[] typeNext = new Runnable[1];
+                    typeNext[0] = () -> {
+                        if (messageEditText == null || index[0] >= codePoints.length) {
+                            if (messageEditText != null) {
+                                messageEditText.setText(originalText);
+                                veragramProgressiveSendRunning = false;
+                                sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, allowConfirm);
+                            } else {
+                                veragramProgressiveSendRunning = false;
+                            }
+                            return;
+                        }
+                        int end = ++index[0];
+                        messageEditText.setText(new String(codePoints, 0, end));
+                        messageEditText.setSelection(messageEditText.length());
+                        AndroidUtilities.runOnUIThread(typeNext[0], delayMs);
+                    };
+                    AndroidUtilities.runOnUIThread(typeNext[0]);
+                    return false;
+                }
+            }
+        }
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
 
         final Runnable send = () -> {
