@@ -5328,6 +5328,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 SharedPreferences veragramPrefs = ApplicationLoader.applicationContext.getSharedPreferences("veragram_features", 0);
                 if (veragramPrefs.getBoolean("progressive_send", false)) {
                     newMsgObj.veragramTypingDelayMs = Math.max(40, Math.min(500, veragramPrefs.getInt("progressive_send_delay_ms", 40)));
+                    newMsgObj.veragramTypingAnimatorId = newMsgObj.getId();
                 }
             }
             newMsgObj.sendAnimationData = sendAnimationData;
