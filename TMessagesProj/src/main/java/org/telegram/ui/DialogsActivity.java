@@ -1093,6 +1093,34 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             updateContextViewPosition();
             updateStoriesViewAlpha(storiesAlpha);
+
+            // Paint the selected Veragram scene behind the existing top chrome.
+            // This is draw-only: it does not add a child or change any measured/layout bounds.
+            if (veragramHeaderBackground != null
+                    && !onlySelect
+                    && folderId == 0
+                    && communityId == 0
+                    && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+                int headerHeight = actionBarHeight;
+                if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
+                    headerHeight += filterTabsView.getMeasuredHeight();
+                }
+                int headerAlpha = (int) (255f
+                        * (1f - searchAnimationProgress)
+                        * (1f - progressToActionMode));
+                if (headerHeight > 0 && headerAlpha > 0) {
+                    canvas.save();
+                    canvas.clipRect(0, Math.max(0, top), getMeasuredWidth(),
+                            Math.min(getMeasuredHeight(), top + headerHeight));
+                    canvas.translate(0, top);
+                    int layer = canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), headerHeight,
+                            headerAlpha, Canvas.ALL_SAVE_FLAG);
+                    veragramHeaderBackground.drawBackground(canvas, getMeasuredWidth(), headerHeight);
+                    canvas.restoreToCount(layer);
+                    canvas.restore();
+                }
+            }
+
             super.dispatchDraw(canvas);
             drawHeaderShadow(canvas, top + actionBarHeight);
 
