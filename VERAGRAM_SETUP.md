@@ -39,22 +39,26 @@ The root `local.properties` is ignored by Git. If Android Studio already created
 - `APP_PACKAGE` is set to `com.dikster.veragram`.
 - Upstream Telegram API ID/Hash have been removed from `BuildVars.java`; the app reads local generated values instead.
 - Upstream SafetyNet, Play Store, Huawei, Google OAuth and Telegram SMS app-hash identifiers have been cleared.
+- The upstream Google Maps API key has been removed from both debug and release manifests. Maps need a Veragram-owned, package-restricted key before they can work.
 - Upstream-only passkey/FPNV support and the built-in update check are disabled.
 - Google Play Billing is marked unavailable until Veragram's own payment design is implemented.
 - These changes have not yet been Gradle-compiled or device-tested.
 
 ## Other services
 
-- Firebase: use a Firebase project owned by Veragram and register Android application IDs matching the final Veragram package IDs. Keep `google-services.json` untracked.
+- Firebase: use a Firebase project owned by Veragram and register Android application IDs matching the final Veragram package IDs. Keep `google-services.json` untracked. Push notifications are not configured or verified yet.
+- Google Maps: create a Veragram-owned key, restrict it to the Veragram package name and signing certificate fingerprints, and keep it out of source control. Maps are not configured until then.
 - Google sign-in / SafetyNet / Play Integrity: disable until Veragram has its own supported configuration and the integration is reviewed. Do not retain upstream client IDs or keys.
 - Huawei services: disable until a Veragram Huawei app and credentials exist.
 - SMS app hashes: remove upstream hard-coded hashes; verify the correct signing/package configuration before enabling SMS retriever optimizations.
 - Passkeys and FPNV: keep disabled unless the required official-app eligibility is confirmed for the fork.
 - Signing: create a separate Veragram keystore. Never commit it. Do not reuse Specialgram's signing key.
 
-## Identity decision required before source edits
+## Confirmed Veragram identity
 
-Choose and confirm a unique Android application ID (reverse-DNS format), for example `com.dikster.veragram` only if that namespace is under your control. The package/application ID affects Firebase registration, OAuth configuration, install identity, and update compatibility. Do not change it casually after the first public release.
+- Android application ID: `com.dikster.veragram` (release), `com.dikster.veragram.beta` (debug), and `com.dikster.veragram.web` (standalone).
+- Display name: `Veragram`.
+- Keep this application ID stable after the first public release; it affects Firebase registration, OAuth configuration, install identity, and update compatibility.
 
 ## Build status
 
