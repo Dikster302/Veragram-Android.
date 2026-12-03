@@ -4378,7 +4378,7 @@ public class ChatActivity extends BaseFragment implements
             SharedPreferences veragramPreferences = ApplicationLoader.applicationContext
                 .getSharedPreferences("veragram_features", Context.MODE_PRIVATE);
             ActionBarMenuItem.Item progressiveSendItem = headerItem.lazilyAddSubItem(
-                0x7f0f0f01, R.drawable.msg_send,
+                0x7f0f0f01, R.drawable.send_plane_24,
                 veragramPreferences.getBoolean("progressive_send", false)
                     ? "Progressive sending: On" : "Progressive sending: Off"
             );
