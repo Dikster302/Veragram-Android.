@@ -80,10 +80,12 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
     // Current chosen speed (px/s); recalculated in setBlocks()
     private float speedPxPerSec = dp(MIN_SPEED_DP_PER_SEC);
     private int typingDelayMs = 40;
+    private boolean usePerCharacterTiming;
 
     /** Sets the target delay per Unicode code point. */
     public void setTypingDelayMs(int delayMs) {
         typingDelayMs = Math.max(10, Math.min(1000, delayMs));
+        usePerCharacterTiming = true;
         recalcSpeed();
     }
 
@@ -434,20 +436,28 @@ public final class MultiLayoutTypingAnimator implements Choreographer.FrameCallb
 
     // ---------------- Dynamic speed ----------------
 
-    /** Recalculate speed to honor the configured per-character delay, with a safe minimum. */
+    /** Recalculate speed using the original draft timing or the configured per-character delay. */
     private void recalcSpeed() {
         float remainingPx = computeRemainingPixels();
-        int remainingCharacters = computeRemainingCharacters();
         float minPxPerSec = dp(MIN_SPEED_DP_PER_SEC);
 
-        if (remainingPx <= EPS || remainingCharacters <= 0) {
+        if (remainingPx <= EPS) {
             speedPxPerSec = minPxPerSec;
             return;
         }
 
+        if (!usePerCharacterTiming) {
+            speedPxPerSec = Math.max(minPxPerSec, remainingPx / TARGET_DURATION_SEC);
+            return;
+        }
+
+        int remainingCharacters = computeRemainingCharacters();
+        if (remainingCharacters <= 0) {
+            speedPxPerSec = minPxPerSec;
+            return;
+        }
         float durationSec = remainingCharacters * (typingDelayMs / 1000f);
-        float desired = remainingPx / Math.max(0.04f, durationSec);
-        speedPxPerSec = Math.max(minPxPerSec, desired);
+        speedPxPerSec = Math.max(1f, remainingPx / Math.max(0.01f, durationSec));
     }
 
     /** Counts remaining Unicode code points across the active and following layout blocks. */
